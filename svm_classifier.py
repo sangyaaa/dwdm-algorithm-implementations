@@ -1,0 +1,76 @@
+import pandas as pd
+from IPython.display import display_html
+from sklearn.svm import LinearSVC
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import urllib.request
+
+urllib.request.urlretrieve('https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv', 'diabetes.csv')
+
+cols = [
+    'Pregnancies',
+    'Glucose',
+    'BloodPressure',
+    'SkinThickness',
+    'Insulin',
+    'BMI',
+    'DiabetesPedigreeFunction',
+    'Age',
+    'Outcome'
+]
+
+data = pd.read_csv('diabetes.csv', names=cols)
+
+print("Columns in the dataset:", data.columns)
+
+print("Do you want to view top five data tuples of Dataset?")
+choice = input()
+
+if choice == 'yes':
+    display_html(data.head())
+
+X = data.drop('Outcome', axis=1)
+Y = data['Outcome']
+
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X,
+    Y,
+    test_size=0.25,
+    random_state=1
+)
+
+clf = LinearSVC().fit(X_train, Y_train)
+
+Y_pred = clf.predict(X_test)
+
+predictions = pd.concat(
+    [
+        X_test.reset_index(drop=True),
+        pd.Series(Y_pred, name='Predicted Class')
+    ],
+    axis=1
+)
+
+print("Do you want to view the class label prediction for top five tuples of test data?")
+choice = input()
+
+if choice == 'yes':
+    display_html(predictions.head())
+
+print("Do you want to view Evaluation of model?")
+choice = input()
+
+if choice == 'yes':
+
+    print("Confusion Matrix:")
+    display_html(pd.DataFrame(confusion_matrix(Y_test, Y_pred)))
+
+    print("SVM Accuracy :", accuracy_score(Y_test, Y_pred))
+
+    print("Classification report:")
+
+    report = pd.DataFrame(
+        classification_report(Y_test, Y_pred, output_dict=True)
+    ).transpose()
+
+    display_html(report[['precision', 'recall', 'f1-score']].head(3))
